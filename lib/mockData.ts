@@ -24,10 +24,7 @@ export interface Product {
   status: "in-stock" | "low-stock" | "out-of-stock";
 }
 
-export interface Sale {
-  id: number;
-  employeeId: number;
-  employeeName: string;
+export interface SaleProduct {
   productId: number;
   productName: string;
   quantity: number;
@@ -35,8 +32,17 @@ export interface Sale {
   sellingValue: number;
   profit: number;
   commission: number;
-  date: string;
 }
+
+export interface Sale {
+  id: number; // Sale ID
+  employeeId: number;
+  employeeName: string;
+  products: SaleProduct[]; // List of products sold in this sale
+  date: string;
+  status: "completed" | "pending" | "cancelled";
+}
+
 
 
 // ==========================
@@ -104,16 +110,31 @@ export const sales: Sale[] = [
     id: 1,
     employeeId: 1,
     employeeName: "James Webb",
-    productId: 1,
-    productName: "Product A",
-    quantity: 10,
-    costValue: 10000,
-    sellingValue: 12000,
-    profit: 2000,
-    commission: 200,
-    date: "2024-03-01",
+    products: [
+      {
+        productId: 1,
+        productName: "Laptop",
+        quantity: 2,
+        costValue: 2000,
+        sellingValue: 2500,
+        profit: 500,
+        commission: 50,
+      },
+      {
+        productId: 2,
+        productName: "Mouse",
+        quantity: 5,
+        costValue: 50,
+        sellingValue: 100,
+        profit: 50,
+        commission: 5,
+      },
+    ],
+    date: "2026-02-02",
+    status: "completed",
   },
 ];
+
 
 // ==========================
 // Dashboard Stats
@@ -122,6 +143,20 @@ export const sales: Sale[] = [
 export const dashboardStats = {
   totalEmployees: employees.length,
   totalProducts: products.length,
-  totalSales: sales.reduce((sum, s) => sum + s.sellingValue, 0),
-  totalCommission: sales.reduce((sum, s) => sum + s.commission, 0),
+
+  totalSales: sales.reduce((saleSum, sale) => {
+    const saleTotal = sale.products.reduce(
+      (prodSum, p) => prodSum + p.sellingValue * p.quantity,
+      0
+    );
+    return saleSum + saleTotal;
+  }, 0),
+
+  totalCommission: sales.reduce((saleSum, sale) => {
+    const commissionTotal = sale.products.reduce(
+      (prodSum, p) => prodSum + p.commission * p.quantity,
+      0
+    );
+    return saleSum + commissionTotal;
+  }, 0),
 };
